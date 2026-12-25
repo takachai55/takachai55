@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#245b50">
+<link rel="manifest" href="manifest.json">
+<title>ミス記録</title>
+<style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#202b29;background:#f4f7f5}
+*{box-sizing:border-box}body{margin:0;padding:20px;max-width:720px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:1.45rem;margin:8px 0 18px}.muted{color:#66736f;font-size:.9rem}
+.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 2px 12px #183b3010}
+.today{font-size:1rem;color:#53625d}.count{font-size:3.5rem;font-weight:750;line-height:1.2;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+button{border:0;border-radius:13px;padding:13px 15px;font-size:1rem;font-weight:650;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.cat-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cat{color:white;padding:16px 5px}.large{background:#b65c52}.medium{background:#bd8b36}.smallcat{background:#4d9180}
+input[type=date]{font:inherit;padding:10px;border:1px solid #ccd7d2;border-radius:10px;background:white;width:100%}
+.barrow{display:grid;grid-template-columns:64px 1fr 28px;gap:8px;align-items:center;margin:13px 0;font-size:.86rem}
+.track{height:16px;background:#edf1ef;border-radius:99px;overflow:hidden;display:flex}
+.seg{height:100%}.seg.large{background:#b65c52}.seg.medium{background:#bd8b36}.seg.smallcat{background:#4d9180}
+.history{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf0ee}
+.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{border-radius:12px;padding:10px;text-align:center;background:#f4f7f5}
+.stat strong{display:block;font-size:1.45rem}.stat.large{color:#a84d44}.stat.medium{color:#9a6c1c}.stat.smallcat{color:#347966}
+.small{font-size:.82rem}.secondary{background:#e8efec;color:#245b50}
+footer{text-align:center;color:#77837f;font-size:.78rem;padding:18px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:#66736f;margin-top:10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+</style>
+</head>
+<body>
+<header><h1>ミス記録</h1><span class="muted">毎日の記録</span></header>
+<section class="card">
+ <div class="today" id="todayLabel"></div>
+ <div class="count" id="todayCount">0</div>
+ <div class="muted" style="margin-bottom:10px">ミスの大きさを選んで記録</div>
+ <div class="cat-buttons">
+  <button class="cat large" id="addLarge">大<br><span class="small">＋1件</span></button>
+  <button class="cat medium" id="addMedium">中<br><span class="small">＋1件</span></button>
+  <button class="cat smallcat" id="addSmall">小<br><span class="small">＋1件</span></button>
+ </div>
+ <div class="breakdown">
+  <div class="stat large">大<strong id="todayLarge">0</strong></div>
+  <div class="stat medium">中<strong id="todayMedium">0</strong></div>
+  <div class="stat smallcat">小<strong id="todaySmall">0</strong></div>
+ </div>
+ <p class="muted small">誤って入力した場合は、下の日付別表示から該当日の分類件数を修正できます。</p>
+</section>
+<section class="card">
+ <h2 style="font-size:1.1rem;margin:0 0 12px">日付ごとの件数</h2>
+ <div class="row"><input type="date" id="chosenDate"><button class="secondary" id="showDate">表示</button></div>
+ <div class="history"><span id="chosenLabel">選択日の合計</span><strong id="chosenCount">0件</strong></div>
+ <div class="breakdown">
+  <div class="stat large">大<strong id="chosenLarge">0</strong></div>
+  <div class="stat medium">中<strong id="chosenMedium">0</strong></div>
+  <div class="stat smallcat">小<strong id="chosenSmall">0</strong></div>
+ </div>
+ <div class="row" style="margin-top:12px">
+  <button class="secondary" id="removeLarge">大を1件戻す</button>
+  <button class="secondary" id="removeMedium">中を1件戻す</button>
+  <button class="secondary" id="removeSmall">小を1件戻す</button>
+ </div>
+</section>
+<section class="card">
+ <div class="row"><h2 style="font-size:1.1rem;margin:0">直近14日間</h2><span class="muted small" style="text-align:right">日別グラフ</span></div>
+ <div class="legend">
+  <span><i class="dot" style="background:#b65c52"></i>大</span>
+  <span><i class="dot" style="background:#bd8b36"></i>中</span>
+  <span><i class="dot" style="background:#4d9180"></i>小</span>
+ </div>
+ <div id="chart" style="margin-top:18px"></div>
+</section>
+<section class="card">
+ <h2 style="font-size:1.1rem;margin:0 0 8px">記録の管理</h2>
+ <div class="row"><button class="secondary" id="export">データを書き出す</button><button class="secondary" id="importBtn">読み込む</button></div>
+ <input type="file" id="file" accept="application/json" hidden>
+ <p class="muted small">記録はこのブラウザー内に保存されます。機種変更やブラウザーのデータ消去に備えて、ときどき書き出してください。</p>
+</section>
+<footer>件数は評価ではなく、状況を知るための記録です。</footer>
+<script>
+const KEY='miss-log-v1';
+let raw={};try{raw=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){raw={}}
+const empty=()=>({large:0,medium:0,small:0});
+let data={};
+for(const [k,v] of Object.entries(raw)){
+ if(typeof v==='number'){data[k]={large:0,medium:v,small:0};}
+ else if(v&&typeof v==='object'){data[k]={large:Number(v.large||0),medium:Number(v.medium||0),small:Number(v.small||0)};}
+}
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const today=todayKey(), save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const day=k=>data[k]||empty(), total=o=>o.large+o.medium+o.small;
+function change(k,cat,delta){
+ const o={...day(k)};o[cat]=Math.max(0,o[cat]+delta);
+ if(total(o)===0)delete data[k];else data[k]=o;
+ save();render();
+}
+function render(){
+ const o=day(today);
+ document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+ document.getElementById('todayCount').textContent=total(o);
+ document.getElementById('todayLarge').textContent=o.large;
+ document.getElementById('todayMedium').textContent=o.medium;
+ document.getElementById('todaySmall').textContent=o.small;
+ const inp=document.getElementById('chosenDate');if(!inp.value)inp.value=today;
+ showChosen();drawChart();
+}
+function showChosen(){
+ const k=document.getElementById('chosenDate').value||today,o=day(k);
+ document.getElementById('chosenLabel').textContent=k;
+ document.getElementById('chosenCount').textContent=total(o)+'件';
+ document.getElementById('chosenLarge').textContent=o.large;
+ document.getElementById('chosenMedium').textContent=o.medium;
+ document.getElementById('chosenSmall').textContent=o.small;
+ document.getElementById('removeLarge').disabled=o.large===0;
+ document.getElementById('removeMedium').disabled=o.medium===0;
+ document.getElementById('removeSmall').disabled=o.small===0;
+}
+function drawChart(){
+ const el=document.getElementById('chart');el.innerHTML='';
+ const days=[];
+ for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)}
+ const max=Math.max(1,...days.map(k=>total(day(k))));
+ days.forEach(k=>{
+  const o=day(k),n=total(o),row=document.createElement('div');row.className='barrow';
+  const lab=document.createElement('span');lab.textContent=k.slice(5).replace('-','/');
+  const track=document.createElement('div');track.className='track';
+  ['large','medium','small'].forEach(c=>{if(o[c]){const seg=document.createElement('div');seg.className='seg '+(c==='small'?'smallcat':c);seg.style.width=(o[c]/max*100)+'%';track.appendChild(seg)}});
+  const val=document.createElement('strong');val.textContent=n;
+  row.append(lab,track,val);el.appendChild(row);
+ });
+}
+document.getElementById('addLarge').onclick=()=>change(today,'large',1);
+document.getElementById('addMedium').onclick=()=>change(today,'medium',1);
+document.getElementById('addSmall').onclick=()=>change(today,'small',1);
+document.getElementById('showDate').onclick=showChosen;
+document.getElementById('chosenDate').onchange=showChosen;
+document.getElementById('removeLarge').onclick=()=>change(document.getElementById('chosenDate').value,'large',-1);
+document.getElementById('removeMedium').onclick=()=>change(document.getElementById('chosenDate').value,'medium',-1);
+document.getElementById('removeSmall').onclick=()=>change(document.getElementById('chosenDate').value,'small',-1);
+document.getElementById('export').onclick=()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='miss-log-backup.json';a.click();URL.revokeObjectURL(a.href);
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('file').click();
+document.getElementById('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const obj=JSON.parse(await f.text());if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error();
+  for(const [k,v] of Object.entries(obj)){if(typeof v==='number')data[k]={large:0,medium:v,small:0};else if(v&&typeof v==='object')data[k]={large:Number(v.large||0),medium:Number(v.medium||0),small:Number(v.small||0)}}
+  save();render();alert('読み込みました。');
+ }catch(err){alert('ファイルを読み込めませんでした。')}
+ e.target.value='';
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
